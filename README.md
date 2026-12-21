@@ -1,6 +1,6 @@
 # Dune: Part Three Showtime Poll
 
-A small Next.js voting site for Vercel. Anyone with the link can enter a name, pick 2 or 3 date-and-time options from a 14-day calendar, and see a live ranking.
+A small Next.js voting site for Vercel. Anyone with the link can enter a name, pick 2 or 3 days from a 14-day calendar, with up to 2 showtimes per day, and see a live ranking.
 
 Default showtimes:
 

@@ -15,7 +15,7 @@ function cleanChoices(choices) {
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).slice(0, 3);
+  }).slice(0, 6);
 }
 
 export async function POST(request) {
@@ -26,8 +26,10 @@ export async function POST(request) {
     const choices = cleanChoices(body.choices);
     if (!name) return NextResponse.json({ error: "Enter your name." }, { status: 400 });
     if (!voterId) return NextResponse.json({ error: "Missing voter id." }, { status: 400 });
-    if (choices.length < 2 || choices.length > 3) {
-      return NextResponse.json({ error: "Pick 2 or 3 date and time options." }, { status: 400 });
+    const byDay = new Map();
+    for (const choice of choices) byDay.set(choice.date, (byDay.get(choice.date) || 0) + 1);
+    if (byDay.size < 2 || byDay.size > 3 || [...byDay.values()].some((count) => count > 2)) {
+      return NextResponse.json({ error: "Pick 2 or 3 days, with at most 2 times per day." }, { status: 400 });
     }
     await saveVote(voterId, { name, choices, updatedAt: new Date().toISOString() });
     return NextResponse.json({ ok: true, persistent: usingPersistentStore(), votes: await listVotes() });

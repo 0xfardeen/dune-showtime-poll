@@ -67,8 +67,14 @@ export default function Home() {
     setChoices((current) => {
       const exists = current.some((c) => c.date === choice.date && c.time === choice.time);
       if (exists) return current.filter((c) => !(c.date === choice.date && c.time === choice.time));
-      if (current.length >= 3) {
-        setStatus("You already picked 3. Remove one first.");
+      const daysPicked = new Set(current.map((c) => c.date));
+      const timesThatDay = current.filter((c) => c.date === choice.date).length;
+      if (timesThatDay >= 2) {
+        setStatus("You can pick at most 2 times per day.");
+        return current;
+      }
+      if (!daysPicked.has(choice.date) && daysPicked.size >= 3) {
+        setStatus("You already picked 3 days. Remove a day first.");
         return current;
       }
       setStatus("");
@@ -78,7 +84,8 @@ export default function Home() {
 
   async function submitVote() {
     if (!name.trim()) return setStatus("Enter your name first.");
-    if (choices.length < 2) return setStatus("Pick at least 2 options.");
+    const daysPicked = new Set(choices.map((c) => c.date)).size;
+    if (daysPicked < 2) return setStatus("Pick options on at least 2 different days.");
     setSaving(true);
     setStatus("");
     let voterId = localStorage.getItem("poll-voter-id");
@@ -113,7 +120,7 @@ export default function Home() {
       <section className="hero">
         <p className="eyebrow">Star Cineplex · Bashundhara City · Hall 1 Premium</p>
         <h1>Dune: Part Three</h1>
-        <p>Pick <strong>2 or 3</strong> date and time options that work for you. The ranking updates for everyone with this link.</p>
+        <p>Pick <strong>2 or 3 days</strong>. For each day, choose up to <strong>2 showtimes</strong>. The ranking updates for everyone with this link.</p>
         {!persistent && <p className="warning">Demo storage is on. Add Upstash Redis in Vercel so votes survive restarts.</p>}
       </section>
 
@@ -151,7 +158,7 @@ export default function Home() {
         </div>
 
         <div className="selected">
-          <strong>Your picks ({choices.length}/3)</strong>
+          <strong>Your picks ({new Set(choices.map((c) => c.date)).size}/3 days, {choices.length} times)</strong>
           {choices.length === 0 ? <span>Nothing picked yet.</span> : choices.map((choice) => (
             <button key={`${choice.date}-${choice.time}`} onClick={() => {
               setSelectedDate(choice.date);
